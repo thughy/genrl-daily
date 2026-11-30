@@ -1,0 +1,99 @@
+{
+  "date": "2026-11-30",
+  "version": "v0.1-minimal",
+  "fyi_open": true,
+  "headline": "不必出手。感恩节推迟的新列表要到今天 09:00（Asia/Shanghai）才公告；本页是延误补发的 Mon23–Thu26 积压，无必读、无值得看。Loupe 只了解即可：检索 agent 与冻结生成器拆开有道理，但 32.80→70.67 主要来自可搜索流程+SFT，+5.27 不是单因素机制增量。09:00 后补扫。",
+  "revision_note": "这是 11-24 至 11-26 晨报额度失败、11-27 午后补扫已初筛但未发布之后的延误补发，窗口是 arXiv Mon23–Thu26 列表。不要把本页当成周一 30 日 mailing，更不要当成周五 27 日列表已覆盖。官方假日说明（[arXiv blog，2026-11-25](https://blog.arxiv.org/2026/11/25/holiday-announcement-schedule/)）：11 月 26 日感恩节无公告；周三 25 日 14:00 ET 至周五 27 日 14:00 ET 收到的稿件，于周日 29 日 20:00 ET（今天 09:00 Asia/Shanghai）才公告。08:21 独立复核：/new 仍是 Thursday 26（去缓存 Age=0），API newest 仍是 2611.34944v1（2026-11-25T18:59:59Z），pastweek 无 Fri27。11-23 已上线的积压精读（SibPO / BlockAlign / Activation Steering / SPM）不重刊。本版为最小发布（初步），G9 来源未齐。",
+  "papers": [
+    {
+      "id": "loupe",
+      "rating": "fyi",
+      "originality": "mechanism",
+      "credibility": "doubtful",
+      "directions": [
+        "video-rl",
+        "online-rl"
+      ],
+      "title": "Loupe: Reinforcing Knowledge-Intensive Video Generation Agents",
+      "published": "arXiv 2026-11-25 (v1)",
+      "links": {
+        "paper": "https://arxiv.org/abs/2611.31895"
+      },
+      "rating_reason": "新机制 × 存疑：把检索/规划 agent 与冻结生成器拆开、用随 prompt 而定的过程 rubric 打分，原理写得出；但 32.80→70.67 大部分来自可搜索流程+SFT，所谓 +5.27 是两段合比，人评撑不住机制增量。按单 seed 约定进了解即可，不升值得看，不改配方。",
+      "coverage": {
+        "paper": "full",
+        "samples": "partial",
+        "code": "none",
+        "note": "11-27 已用 pdftotext -layout（39页，约 15.3 万字符）源核 Tab.2/Tab.5/Tab.S3/S5；人工 claim_check 10 条无张冠李戴。本轮复核表格数字一致。未运行代码；未独立播放样例视频。Codex 当时 token_revoked，盲审为人工补做；预测 14:08 已登记，但摘要数字已污染，不计盲命中。"
+      },
+      "tldr": "知识密集视频的大跳变，首先来自「可搜索工作流 + SFT」，不是逐步过程奖励本身；在冻结生成器上训检索 agent 有道理，但还不能把 +5.27 当成逐步信用的已证增量。",
+      "delta": "相对 Vanilla SFT + 轨迹级 GRPO（同表 65.40）：改成过程 rubric 信用加权 SFT，再加上逐步 GRPO，且强化学习期不渲染视频。不是只换优化器，也不是对生成器做 RL。",
+      "lineage": {
+        "equivalent_form": "对检索/规划 agent（Qwen3-VL-8B-Instruct）做逐步 GRPO：优势来自 prompt-specific rubric 过程分与 λ 最终计划分的混合回报；另对高信用轨迹做加权 SFT。RL 期过程分和结果分都不渲染视频，不对冻结生成器回传。等价于把过程信用接到现成 GRPO + 加权 SFT，不是新的梯度形式。",
+        "baseline": "同数据、同更新次数的 Vanilla SFT+Traj-GRPO（Tab.5 Overall 65.40）。未做打乱 credit / 等 judge 调用次数对照。RL 对象不是生成器，故不与 Flow-GRPO、Diffusion-DPO 等比。",
+        "rows": [
+          {
+            "work": "Vanilla SFT + Traj-GRPO（本文 Tab.5）",
+            "how": "先普通 SFT，再按整条轨迹给 GRPO 优势。",
+            "change": "SFT 改为过程信用加权，GRPO 改为逐步信用；但主对比是两段一起换，不是单因素替换。"
+          },
+          {
+            "work": "Search-R1 / 过程 rubric 奖励、Gen-Searcher",
+            "how": "给检索或工具中间步打过程分，再做策略优化。",
+            "change": "过程 rubric 针对视频知识缺口、无预置答案且随 prompt 而定；RL 期故意不渲染，把 agent 决策和生成器渲染方差分开。"
+          }
+        ],
+        "counterfactual": {
+          "value": "partly",
+          "text": "可搜索工作流 + SFT 会大幅拉高自建检索榜，方向可预测（Base 32.80→Vanilla SFT 62.00）。过程信用应为正，也可预测。推不出的是：+5.27 能否在单因素替换和独立裁判下再现，以及 70.67 有多少是 Gemini 教师与 Gemini 评测裁判同家族的结果。"
+        }
+      },
+      "insight": "**本质判断（影子，不改评级）**：技巧（机制待证）。Codex 盲审：本槽不可用（当时 401），人工补做，不计正式分歧。\n- T0 可推导：最接近过程奖励检索 agent（Search-R1 / IGPO / Gen-Searcher）+ 冻结生成器上的工作流；能推出「加搜索与 SFT 会跳变、过程信用方向为正」；推不出 +5.27 的单因素量级，也推不出自建榜在独立裁判下仍成立。\n- T1 认知（去名）：用无预置答案、随问题而定的过程标准给中间检索/规划步骤打分，并且在强化学习时不调用生成器，可以把决策质量和渲染方差拆开。已测：Tab.5 全管道 70.67 vs Vanilla SFT+Traj-GRPO 65.40；单换逐步 GRPO 只有 67.13（相对 65.40 为 +1.73）。\n- T2 我们场景的预测：若在同一 SFT 初始化上只把轨迹级 GRPO 换成逐步过程 GRPO，自建检索榜 Overall 增益应更接近 +1.7 而不是 +5.3；证伪：同一初始化、同更新次数下该替换 ≥ +4，且换独立（非教师同家族）裁判后方向仍在。\n- T3 旧方法新解释：① 轨迹级 GRPO：把中间检索质量埋进整段回报，难区分「没搜对」和「生成器没画对」。② Search-R1 类过程奖励：已经说明中间步信用有用，但没有把「不渲染、避免生成器方差污染过程分」当作显式设计。\n- 证据门槛：仅终点 + 组件消融，不是打乱信用的杀手对照；预算：Tab.5 写明同数据同更新次数，未证明同等 judge 次数；seeds：仅 42；评测与训练：训练 judge 为 GLM-5.3-Flash，主榜裁判为 Gemini 3.1 Pro，但教师轨迹也是 Gemini 3.1 Pro。\n- 最便宜的验证实验：固定 Vanilla SFT 初始化，只替换 Traj-GRPO / RBC-GRPO / 打乱 credit，用非 Gemini 家族裁判复评 Search-VBench。",
+      "method": "只训练 agent，不训练视频生成器。RBC 用 prompt-specific、无预置答案的 rubric 给检索/规划中间步打过程分，再与最终计划分按 λ=0.3 混合；逐步 GRPO 之外还有信用加权 SFT。正文与 §3.4 一致：RBC-GRPO 训练期不渲染视频。评测是同一生成器和同一推理设置下，比较直接生成与 Loupe。",
+      "evidence": "Search-VBench（作者自建，150 条声称 held-out；Gemini 3.1 Pro 三档打分，每视频三次平均；Overall=0.2F+0.4V+0.2T+0.2A，缩放到 [0,100]）：\n- Tab.2 MiniMax-H3 Overall **32.80→70.67**（Faith 37.00→81.33，Visual 8.00→63.33，Temp 53.67→75.33，Aesth 57.33→70.00）。Wan 3.0 36.40→70.60，Seedance 2.0 48.93→69.60（美学项仅 +1.00）。工作流+MiniMax-H3 为 49.40，仍低于 Loupe。\n- Tab.5：Base 32.80；Vanilla SFT **62.00**；+Traj-GRPO **65.40**；+RBC-GRPO λ=0.3 为 **67.13**。RBC-SFT 64.47；+Traj-GRPO 66.13；+RBC-GRPO λ=0.3 为 **70.67**。故相对标准 SFT+Traj-GRPO 的 **+5.27**（70.67 vs 65.40）是两段一起比，不是只换逐步 GRPO。\n- 人评 82.33%（Tab.S5 / §D.4，300 对、5 名评分者）只对「直接生成 vs Loupe」，不能独立支撑 +5.27。训练 seed 仅 42（Tab.S3）。",
+      "solidity": "数字已回原文核对，无张冠李戴。机制「真起作用」的证据不够硬：缺打乱 credit 对照，人评不覆盖关键消融，主榜自建且教师与评测裁判同为 Gemini 3.1 Pro（训练 judge 是 GLM，只能部分减压）。未运行代码；未独立审看视频样例。按 2026-10-30 约定，缺多种子不静默剔除，默认了解即可并写缺口。",
+      "reward_check": {
+        "train_reward": "RBC 过程分 + 最终计划分（λ=0.3）；训练 judge 为 GLM-5.3-Flash",
+        "eval_reward": "Search-VBench（Gemini 3.1 Pro）；另有 Sci-VBench、KIVI-Bench 和人对直接生成的偏好",
+        "overlap": {
+          "value": "partial",
+          "note": "训练与主榜裁判不同模型，但教师轨迹与主榜裁判同为 Gemini 3.1 Pro；Search-VBench 为作者自建"
+        },
+        "heldout": "Search-VBench 声称 150 条独立候选池；人评只对直接生成，不对 Traj-GRPO / 逐步信用消融",
+        "hacking_signs": "未独立播放样例；主风险是自建榜与教师-裁判同家族，而不是过饱和类生成器 hacking",
+        "note": "MiniMax-H3 经官方仓库确认是 MiniMax 视频/全模态 H3，WebApp 含 Hailuo，绝不是 Loopit 联合 AV H3。"
+      },
+      "samples": "本轮未独立播放论文视频样例。论文图表显示同一冻结生成器上内容分上升，与「不换渲染器、只改计划/参考」一致，但不能代替对多样性或挑选样例的目视检查。",
+      "code_analysis": "未找到或未运行官方训练代码；损失与优势实现无法用文件名和行号核对。",
+      "concerns": "1. +5.27 是 RBC-SFT+RBC-GRPO 对 Vanilla SFT+Traj-GRPO 的合比；同表单换 RBC-GRPO 只有 +1.73。\n2. 主榜自建；教师与评测裁判同家族。\n3. 人评不支撑机制增量。\n4. 单 seed 42，无误差。\n5. 未做打乱 credit / 等 judge 次数对照。\n6. MiniMax-H3 不可写成 Loopit H3 或我方后训练结果。",
+      "principle": "要把「有没有找到对的知识和计划」与「生成器画得怎样」拆开：过程奖励不要在强化学习期引入渲染方差。拆开之后，仍须用单因素替换和独立裁判，才能说过程信用本身值多少。",
+      "takeaway": "Henry 不必出手，也不要改生成器训练配方。若做知识密集视频，值得记住「agent 与冻结渲染器拆开 + 过程分不经渲染」这个分工；不要把 32.80→70.67 或 +5.27 写进方案依据。下一步若验证，只做同一 SFT 上 Traj-GRPO / RBC-GRPO / 打乱 credit 的对照，并用非教师家族裁判复评。"
+    }
+  ],
+  "brief": [
+    {
+      "title": "扫了多少 / 成卡",
+      "line": "补扫窗口 Mon23–Thu26：跨队友五类 + cs.AI/CL/GR/eess.IV，unique **4285**（分日 union 709 / 1718 / 1033 / 951）。人工 IN 26、EDGE 10、FEWSTEP 10；关键词宽进仍有 EDGE 227 待补过，初筛不能写成已经彻底完成。本页 D2 成卡 1 篇（Loupe，了解即可），D1 1 篇（WorldInteract，不出卡）。无必读、无值得看。"
+    },
+    {
+      "title": "延误原因",
+      "line": "11-24 至 11-26 工作日晨报因额度失败未发；11-27 午后补扫了 Mon23–Thu26 并完成 Loupe 源核，但当时未发布（且当时仍等待周五列表翻页）。周五列表其实不会单独翻页：感恩节安排把新稿推迟到今天 09:00。本晨报在翻页前先把积压发出，避免再空一天。"
+    },
+    {
+      "title": "为什么没有值得看",
+      "line": "[Loupe](https://arxiv.org/abs/2611.31895) 可迁移原理写得出，但机制增量证据不够硬，按单 seed 约定进了解即可。 [WorldInteract](https://arxiv.org/abs/2611.34730) 的 Material-Aware RL 是 flow matching 上的 Diffusion-DPO 移植（了解即可／重做 × 存疑）；Verified Physics-IQ 63.0，去掉 Stage 3 仅 +2.0，主增益在 Stage 2（去掉 2+3 为 52.4）；8 fps 是再 DMD 的四步学生，不是 RL 模型本身。不接管世界模型主评。"
+    },
+    {
+      "title": "待D2而非静默观察",
+      "line": "诊断与方法同等对待，不因缺 seed 从名单抹掉：[How Many Samples Is RL Worth?](https://arxiv.org/abs/2611.33232)（BoN vs RL）；[What Does RL Post-Training Teach T2I Models?](https://arxiv.org/abs/2611.33316)（Flow-GRPO 按技能拆解）。其后高优先队列含 SPAR 2611.31958、DeFlowCritic 2611.28265、ITDM 2611.30986、CFG 结构保持 2611.27288、量化 RM 脆弱窗口 2611.27155。11-23 余队仍待：CANDOR 2611.25457、Keystone 2611.25530、RiDEx 2611.22052、Advantage-Gated 2611.23038、T2I-RM 2611.17585、Motion-Aware-RM 2611.22495。"
+    },
+    {
+      "title": "主要未过线：重做 / reward 问题",
+      "line": "重做：WorldInteract 的 Stage-3 RL 是 Diffusion-DPO 移植，等强度对照不足。reward 问题：Loupe 主榜自建、教师与评测裁判同家族，人评不覆盖 +5.27。其余 IN 尚未精读，不伪装已经查完，也不用配额凑值得看。"
+    },
+    {
+      "title": "没覆盖的来源 / 下一步",
+      "line": "组织追踪、共引、OpenReview 孪生、X/Reddit/HN 本轮未跑，不写成没有新东西。HF Daily：11-27 共 22 条，本追踪无新增 IN（ShowNow 2611.34693 已在少步候选）；11-28、11-29 为 0；11-30 接口尚未开始。Codex CLI 今天应已恢复，精读阶段再用。**09:00（Asia/Shanghai）后立刻补扫推迟公告**；周五 14:00 ET 至周一 14:00 ET 的常规周末窗若未并入这场公告，要到周二 09:00 才出。少步候选将在本 run 结束前汇总转发，本最小版尚未发出。"
+    }
+  ]
+}
