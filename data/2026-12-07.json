@@ -1,0 +1,91 @@
+{
+  "date": "2026-12-07",
+  "version": "v0.1-minimal",
+  "fyi_open": true,
+  "headline": "不必立刻出手。本页是额度失败后的延误补扫：补上 11-30 至 12-04 五天列表（感恩节推迟窗已经并进周一/周二），没有新的必读或值得看。VaRL 只了解即可——把在线终点蒸馏接到可微奖励，没和必比基线 OPSD 对打。SibPO v2 只加了作者，维持 11-23 的值得看。今天周一的周末窗还没翻页（约 09:00 Asia/Shanghai）。下一步先精读三篇诊断。",
+  "revision_note": "这是 12-01 至 12-04 工作日晨报因额度失败未发之后的延误补发。12-04 午后只做了 SibPO v2 核对、VaRL 源核建议和四条 D1 旁注，当时约束为不发布。11-23 / 11-30 已上线页不重刊。窗口是 arXiv 列表日 Mon 30 Nov–Fri 4 Dec（周五页=周四 20:00 ET 公告，UTC 已是周五）。不要把本页当成周一 7 日周末窗已经覆盖。独立复核 08:24–08:25 Asia/Shanghai：9 类 `/new` 仍是 Friday, 4 December 2026（Age=0，X-Cache MISS）；API newest 仍是 2026-12-03T18:59:57Z；周末窗 submittedDate 计数为 0。本版为最小发布（初步）：G9a/G9b 对已公告的周五页通过，但周一窗未翻、额外四类只做了标题筛、关键词宽进仍有 EDGE 待补过。",
+  "papers": [
+    {
+      "id": "varl",
+      "rating": "fyi",
+      "originality": "mechanism",
+      "credibility": "doubtful",
+      "directions": [
+        "diff-reward",
+        "online-rl"
+      ],
+      "title": "VaRL: Value-assisted Reinforcement Learning for Diffusion Post-Training",
+      "published": "arXiv 2026-12-01 (v1)",
+      "links": {
+        "paper": "https://arxiv.org/abs/2611.40610"
+      },
+      "rating_reason": "了解即可／机制包装 × 存疑（建议评级，本版初步）：把在线终点蒸馏接到可微奖励回传，不是新的策略目标；必比基线 DiffusionOPSD 未正面比较，不能算站得住。不改配方。",
+      "coverage": {
+        "paper": "full",
+        "samples": "none",
+        "code": "none",
+        "note": "12-04 用 pdftotext -layout（27 页，87850 字符）源核 Tab.1/Tab.3/Tab.4；无 HTML（arxiv/html 404）。Codex 当时不可用，未跑盲审。预测已先于主表写入 12-04 prediction_before_codex.md，但摘要数字已污染，不计盲命中。本轮未独立看样例、未跑代码。"
+      },
+      "tldr": "VaRL 把「随策略刷新的学生终点映射」接到 ReFL 式可微奖励反传，想让高噪声步也能走短反传且贴近全链推理；方向可预见，缺 OPSD 对照，不能据此改训练配方。",
+      "delta": "相对 ReFL / DRaFT 类截断反传：多一个在线学生 G_ϕ，用一步局部 Euler + 学生终点映射再解码打分；不是 DiffusionOPSD 那种在 clean-output anchor 沿 ∇R 构造 detached 回归目标。",
+      "lineage": {
+        "equivalent_form": "学生阶段 L_OPD：对当前策略冻结快照的完整 rollout 做终点/弦速度回归（可选 LCM/LPIPS）。策略损失仍是 ReFL 式 L_VaRL = −clip(R) + β_KL L_KL，回传路径缩短为「一步局部 Euler + 学生终点映射 G_ϕ + 解码 + R」（Eq.15–17）。一阶仍是 −Δt (∂θ v_θ)^T â_ϕ；作者用 Prop.1 声称 â_ϕ 逼近全 rollout 伴随。落在①可微 reward 直接回传，不是②策略梯度，也不是 OPSD 的回归目标。",
+        "baseline": "谱系 L2 必比基线是 DiffusionOPSD（2608.24646）。全文未出现 DiffusionOPSD / 2608.24646 / 该文的 On-Policy Self-Distillation。文中 L_OPD 只是作者自己的 on-policy distillation 记号。Tab.1 基线「cited from prior work」，§4.1 又写 reproduced，两处不完全一致。",
+        "rows": [
+          {
+            "work": "ReFL / DRaFT-LV / DRTune / LeapAlign",
+            "how": "把可微奖励沿截断或部分截断的采样路径回传；高噪声步常用终点近似，与完整多步推理路径不完全一致。",
+            "change": "用随策略刷新的学生剩余轨迹映射，试图让高噪声步走短反传，并声称与全链推理更一致。"
+          },
+          {
+            "work": "DiffusionOPSD（Zhou 2026，2608.24646）",
+            "how": "在 clean-output anchor 上沿奖励梯度构造 detached 回归目标，是「回归 reward 梯度」线的必比协议。",
+            "change": "没有在该协议下正面比较。不能把分数写成已经超过这条线的最强方法。"
+          }
+        ],
+        "counterfactual": {
+          "value": "partly",
+          "text": "懂 ReFL/DRaFT 与在线蒸馏的人能预见这个方向；HPSv2.1 / GenEval 的量级不能先验推出。影子本质不升格。"
+        }
+      },
+      "insight": "**本质判断（影子，不改评级）**：机制包装，待对 OPSD / 同等预算 ReFL 的杀手对照。\n- T0：方向可从「截断反传不一致 + 在线蒸馏」推出；推不出量级，也推不出学生映射优于 OPSD。\n- T1 去名：用一个跟着策略更新的学生，把剩余轨迹的终点估出来，以便在高噪声步做短反传，同时让训练路径更接近完整推理。已测数字见证据，但不是固定预算下把「学生映射」换成最强回归目标的实验。\n- T2（待验证，未登记为正式预测命中）：在同等更新次数和同一 FLUX.1-dev 设置下，把 G_ϕ 换成 OPSD 回归目标，HPSv2.1 不应稳定低于 VaRL 超过种子噪声；证伪：OPSD 在同协议下明显更高或持平且多样性更好。\n- T3：① ReFL 晚步才好反传，可能正是路径与全链不一致，而不只是「步数不够」。② 在线蒸馏/LCM 已说明学生可以拟合剩余轨迹，本文是把它接到奖励反传，而不是新的目标形式。",
+      "method": "两段：学生 G_ϕ 拟合当前策略冻结快照的完整 rollout 终点；策略仍用 clip 后的可微奖励加 KL，反传只走一步局部 Euler + G_ϕ + 解码。教师/学生权重平均得到 4/8 步推理（§3.6 Eq.21），是合并产物，不是单独少步训练。",
+      "evidence": "数字已对原文表（12-04 源核）：\n- FLUX.1-dev：HPSv2.1 **0.4229**、GenEval **78.58**（Tab.1）。合并 50/50 checkpoint：4 步 HPS 0.4212、8 步 GenEval Overall **78.94**（略高于 28 步教师 78.58）。\n- Wanx-T2V-14B 20-step 美学/运动 GSB 相对预训练 **+44.33% / +33.33%**（Tab.3，口径 (G−B)/300）；相对 20-step ReFL-style +30.33% / +20.67%；8-step 合并 vs ReFL +23.67% / +17.33%。15 名评分者、**20 条 VBench prompt**、每行 300 次判断。\n- 「超过 10,000 updates」见于正文；附录 Tab.6 的「10242」是分辨率 **1024²**，不是更新次数。超参表未见总更新次数或随机种子。\n- Tab.4 只消融学生辅助损失 LCM/LPIPS（去掉后仍 0.4140 > LeapAlign 引用值 0.4092），不是把 G_ϕ 换成 ReFL 一步终点或 OPSD 目标的对照。",
+      "solidity": "表格数字无张冠李戴。机制「真起作用」的证据不够：没有同等预算下对 OPSD 或对朴素 ReFL 终点的杀手对照。HPSv2.1 既是训练奖励也是 in-domain 主指标（50k HPDv2 prompts）；HPSv3 为 held-out（VaRL 15.8629 vs LeapAlign 15.7678，差距很小）。GenEval 来自另一次仍以 HPSv2.1 为训练奖励的 run。无多种子；视频人评只有 20 个 prompt。未看样例、未跑代码。",
+      "reward_check": {
+        "train_reward": "内部 SeedVL / InternVL，图像主实验还用 HPSv2.1",
+        "eval_reward": "HPSv2.1（in-domain 主指标）、HPSv3（held-out）、GenEval、Wanx 人评 GSB",
+        "overlap": "partial",
+        "heldout": "HPSv3；GenEval 提示分布有近亲风险",
+        "hacking_signs": "本轮未目视样例；多样性/运动抑制未作为主报告"
+      },
+      "samples": "本轮未独立查看论文配图或视频样例。",
+      "code_analysis": "未找到或未运行官方训练代码；损失与伴随实现无法用文件名和行号核对。",
+      "concerns": "1. 未对照 DiffusionOPSD，按 lineage 直接降级，不能进值得看。\n2. Tab.1「cited from prior work」与 §4.1「reproduced」不完全一致，基线是否同等更新次数未证实。\n3. HPSv2.1 训评重叠；Tab.4 不是核心机制消融。\n4. 无多种子；视频人评 prompt 只有 20 条。\n5. 附录 10242 易被误读成更新次数，实际是 1024² 分辨率。",
+      "principle": "可微奖励线如果只是换一条更短的反传路径，必须在同一协议下对比「回归奖励梯度」的最强方法（现在是 OPSD），否则分数不能当成新机制已经赢了。",
+      "takeaway": "Henry 不必出手，也不要改可微奖励配方。若有人想上 VaRL，先问有没有和 OPSD、同等预算 ReFL 的同设置重跑；没有就当作 ReFL 族的路径包装。4/8 步合并权重是顺带产物，少步主评不在本追踪。"
+    }
+  ],
+  "brief": [
+    {
+      "title": "扫了多少 / 成卡",
+      "line": "补扫窗口 Mon30–Fri4：过去一周 9 类 pastweek union **4870**；队友五类语料 unique **5023**（新稿 2647 / 交叉 838 / 替换 1538）。关键词 RL+GEN 378，收紧 200，人工 IN 约 21 篇新稿 + SibPO v2 核验。本页 D2 成卡 1 篇（VaRL，了解即可），12-04 已落盘 D1 4 篇（不出新卡）。无必读、无新值得看。G9a/G9b 对已公告周五页通过（list new+cross 729 vs API 683，差 6.31%）。"
+    },
+    {
+      "title": "没过线原因",
+      "line": "**机制包装 / 缺最强基线**：VaRL 未在 DiffusionOPSD 协议下正面比较，HPSv2.1 训评部分重叠，消融不是杀手对照，故了解即可。**无技术变更**：SibPO v2 只加作者 Yunlong Jia（Meta），维持 11-23 值得看，不重开、不升格。**尚未精读、本期不定级**（宁缺毋滥）：其余 IN 只进队列。**重做嫌疑**（待核，不先判死）：SERF（2611.36026）像是 ReFL 一阶替代。本期没有把「reward 问题」写成已完成的落选理由——还没把队列读完。"
+    },
+    {
+      "title": "观察 / 待精读（诊断优先，不静默搁置）",
+      "line": "优先 D2：Rethinking OPD 现象学（2611.39838）、裁判候选集敏感（2611.38264）、Late Activation 多样性塌缩在高噪声前几步（2612.02142）、Inactivity Shortcut 物理奖励给少运动加分（2612.04640）；以及 11-26 遗留 How Many Samples Is RL Worth?（2611.33232）与 What Does RL Post-Training Teach T2I?（2611.33316）。方法队列：First-Success Injection、可复用 latent reward 接口、DIAL、OPSD-Erase（必须对 2608.24646）、MIRA、CoDance、R²LR、VideoSGR、Dr.EMO、TextFulfill。WorldPrism / CohereWorld / DiffusionPOND / Taomate-F1 已有 D1 旁注。"
+    },
+    {
+      "title": "没覆盖的来源 / 待补",
+      "line": "周一周末窗未翻页（约 09:00 后再扫，标初步）。未做：X/Reddit/HN、种子共引、OpenReview、独立完整 HF Daily、代码近 30 天 fork/issue、Codex 盲审（登录仍可能不可用）。额外四类（cs.AI/CL/GR/eess.IV）只做了标题筛；5 类宽进 EDGE 还要补过。11-23 余队与延误周报（原定 12-04 周五）仍只登记。不重刊 11-23 / 11-30。"
+    },
+    {
+      "title": "跨篇收敛（本期）",
+      "line": "尚未把新队列读完，不把标题收敛写成结论。三条诊断各自指向已有疑点的可测版本——裁判对候选集敏感、RL 后多样性在高噪声步丢失、推理时物理奖励被「少运动」钻空——待精读后看能否升为原理候选。"
+    }
+  ]
+}
